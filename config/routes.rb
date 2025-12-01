@@ -13,7 +13,16 @@ PasskeyAuth::Engine.routes.draw do
   get "magic_links/:token", to: "magic_links#show", as: :verify_magic_link
 
   namespace :webauthn do
-    resources :credentials, only: %i[index create destroy]
-    resources :authentications, only: %i[index create]
+    resources :credentials, only: %i[index create destroy] do
+      collection do
+        resource :challenge, only: %i[create], module: :credentials, as: :credentials_challenge
+      end
+    end
+
+    resources :authentications, only: %i[index create] do
+      collection do
+        resource :challenge, only: %i[create], module: :authentications, as: :authentications_challenge
+      end
+    end
   end
 end

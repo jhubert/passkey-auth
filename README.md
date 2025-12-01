@@ -62,7 +62,28 @@ class ApplicationController < ActionController::Base
 end
 ```
 
-### 4. Run migrations
+### 4. Register Stimulus Controllers
+
+Add the PasskeyAuth Stimulus controllers to your `app/javascript/controllers/application.js`:
+
+```javascript
+import { application } from "./application"
+import { PasskeyAuthenticationController, WebauthnRegisterController, WebauthnAuthController }
+  from "passkey_auth/controllers"
+
+// Register PasskeyAuth controllers
+application.register("passkey-authentication", PasskeyAuthenticationController)
+application.register("webauthn-register", WebauthnRegisterController)
+application.register("webauthn-auth", WebauthnAuthController)
+```
+
+**Note:** The installer automatically adds the required JavaScript dependencies to your importmap. If you're using a different bundler (esbuild, webpack, etc.), install the WebAuthn dependency:
+
+```bash
+npm install @github/webauthn-json
+```
+
+### 5. Run migrations
 
 ```bash
 rails db:migrate
@@ -109,16 +130,46 @@ Users can sign in by requesting a magic link:
 
 ### Passkeys (WebAuthn)
 
-To enable passkey authentication, you'll need to:
-
-1. Set up WebAuthn credentials in your user's profile
-2. Configure the WebAuthn origin in the initializer:
+Configure the WebAuthn origin in the initializer:
 
 ```ruby
 PasskeyAuth.setup do |config|
   config.webauthn_origin = ENV.fetch("WEBAUTHN_ORIGIN", "http://localhost:3000")
   config.webauthn_rp_name = "Your App Name"
 end
+```
+
+#### Adding Passkey Sign-In Button
+
+Add the passkey authentication UI to your sign-in page:
+
+```erb
+<div data-controller="passkey-authentication"
+     data-passkey-authentication-challenge-path-value="<%= passkey_auth.webauthn_credentials_challenge_path(format: :json) %>"
+     data-passkey-authentication-authentication-path-value="<%= passkey_auth.webauthn_authentications_path(format: :json) %>">
+
+  <button type="button"
+          data-passkey-authentication-target="signinButton"
+          data-action="click->passkey-authentication#signIn">
+    Sign in with Passkey
+  </button>
+</div>
+```
+
+#### Registering a New Passkey
+
+Allow users to register new passkeys in their profile:
+
+```erb
+<%= form_with url: passkey_auth.webauthn_credentials_path,
+              data: {
+                controller: "webauthn-register",
+                webauthn_register_callback_url_value: passkey_auth.webauthn_credentials_path,
+                action: "submit->webauthn-register#submit"
+              } do |form| %>
+  <%= form.text_field :nickname, placeholder: "Name this passkey", data: { webauthn_register_target: "nickname" } %>
+  <%= form.submit "Add Passkey" %>
+<% end %>
 ```
 
 ## Configuration

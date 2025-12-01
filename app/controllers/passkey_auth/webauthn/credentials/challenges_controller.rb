@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+module PasskeyAuth
+  module Webauthn
+    module Credentials
+      class ChallengesController < ApplicationController
+        include PasskeyAuth::Authentication
+
+        allow_unauthenticated_access
+
+        def create
+          user = authenticated? ? current_user : find_user_by_session_id
+
+          # Generate WebAuthn ID if the user does not have any yet
+          user.update(webauthn_id: ::WebAuthn.generate_user_id) unless user.webauthn_id
+
+          webauthn_name = params[:name].presence || user.try(:name) || user.email
+
+          # Prepare the needed data for a challenge
+          create_options = ::WebAuthn::Credential.options_for_create(
+            user: {
+              id: user.webauthn_id,
+              display_name: webauthn_name,
+              name: user.email # unique name for auth
+            },
+            exclude: user.webauthn_credentials.pluck(:external_id),
+            authenticator_selection: {
+              authenticator_attachment: "platform",
+              user_verification: "preferred",
+              resident_key: "required"
+            }
+          )
+
+          # Generate the challenge and save it into the session
+          session[:webauthn_registration_challenge] = create_options.challenge
+
+          respond_to do |format|
+            format.json { render json: create_options }
+          end
+        end
+
+        private
+
+        def find_user_by_session_id
+          PasskeyAuth.user_class.find(session[:webauthn_credential_user_id])
+        end
+      end
+    end
+  end
+end
