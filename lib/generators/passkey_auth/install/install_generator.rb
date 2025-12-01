@@ -47,6 +47,7 @@ module PasskeyAuth
 
               # PasskeyAuth dependencies
               pin "@github/webauthn-json", to: "https://ga.jspm.io/npm:@github/webauthn-json@2.1.1/dist/esm/webauthn-json.js"
+              pin "@rails/request.js", to: "https://ga.jspm.io/npm:@rails/request.js@0.0.9/src/index.js"
               pin_all_from "app/javascript/passkey_auth", under: "passkey_auth"
             RUBY
           end
