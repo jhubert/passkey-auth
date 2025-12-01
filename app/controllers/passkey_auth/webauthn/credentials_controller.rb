@@ -3,7 +3,8 @@
 module PasskeyAuth
   module Webauthn
     class CredentialsController < ApplicationController
-      include PasskeyAuth::Authentication
+      # Expects Rails Authentication concern to provide:
+      # - current_user
 
       def index
         @credentials = current_user.webauthn_credentials.order(created_at: :desc)

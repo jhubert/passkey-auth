@@ -2,18 +2,23 @@
 
 module PasskeyAuth
   module Concerns
-    module Authenticatable
+    module Passwordless
       extend ActiveSupport::Concern
 
       class AuthenticationError < StandardError; end
 
       included do
-        has_many :passkey_auth_sessions, class_name: "PasskeyAuth::Session", foreign_key: :user_id, dependent: :delete_all
-        has_many :passkey_auth_magic_links, class_name: "PasskeyAuth::MagicLink", foreign_key: :user_id, dependent: :delete_all
-        has_many :passkey_auth_webauthn_credentials, class_name: "PasskeyAuth::WebauthnCredential", foreign_key: :user_id, dependent: :delete_all
+        has_many :passkey_auth_magic_links,
+          class_name: "PasskeyAuth::MagicLink",
+          foreign_key: :user_id,
+          dependent: :delete_all
 
-        # For convenience, also alias without the passkey_auth_ prefix
-        alias_method :sessions, :passkey_auth_sessions
+        has_many :passkey_auth_webauthn_credentials,
+          class_name: "PasskeyAuth::WebauthnCredential",
+          foreign_key: :user_id,
+          dependent: :delete_all
+
+        # Friendly aliases
         alias_method :magic_links, :passkey_auth_magic_links
         alias_method :webauthn_credentials, :passkey_auth_webauthn_credentials
 
@@ -65,13 +70,6 @@ module PasskeyAuth
       rescue StandardError => e
         Rails.logger.error "MagicLink error: #{e.message}"
         { success: false, error: "unexpected_error" }
-      end
-
-      def authenticate_with_magic_link(token)
-        magic_link = magic_links.active.find_by(token: token)
-        return false unless magic_link&.valid_for_use?
-
-        magic_link.use!
       end
 
       class_methods do

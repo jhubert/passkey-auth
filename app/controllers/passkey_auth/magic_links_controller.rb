@@ -2,10 +2,13 @@
 
 module PasskeyAuth
   class MagicLinksController < ApplicationController
-    include PasskeyAuth::Authentication
+    # Expects Rails Authentication concern to provide:
+    # - allow_unauthenticated_access
+    # - start_new_session_for(user)
+    # - after_authentication_url
+    # - new_session_path (for error redirects)
 
-    allow_unauthenticated_access only: :show
-    require_unauthenticated_access only: %i[new create verify_code verify_with_code]
+    allow_unauthenticated_access
 
     def new
       @email = params[:email]
@@ -46,9 +49,9 @@ module PasskeyAuth
         # If user has no passkeys, suggest setting one up after login
         if user.webauthn_credentials.none?
           session[:suggest_passkey_setup] = true
-          redirect_to post_authenticating_url, notice: I18n.t("passkey_auth.magic_links.success_with_passkey_prompt")
+          redirect_to after_authentication_url, notice: I18n.t("passkey_auth.magic_links.success_with_passkey_prompt")
         else
-          redirect_to post_authenticating_url, notice: I18n.t("passkey_auth.magic_links.success")
+          redirect_to after_authentication_url, notice: I18n.t("passkey_auth.magic_links.success")
         end
       else
         redirect_to new_session_path, alert: error_message(link)
@@ -78,9 +81,9 @@ module PasskeyAuth
         # If user has no passkeys, suggest setting one up after login
         if user.webauthn_credentials.none?
           session[:suggest_passkey_setup] = true
-          redirect_to post_authenticating_url, notice: I18n.t("passkey_auth.magic_links.success_with_passkey_prompt")
+          redirect_to after_authentication_url, notice: I18n.t("passkey_auth.magic_links.success_with_passkey_prompt")
         else
-          redirect_to post_authenticating_url, notice: I18n.t("passkey_auth.magic_links.success")
+          redirect_to after_authentication_url, notice: I18n.t("passkey_auth.magic_links.success")
         end
       else
         flash.now[:alert] = error_message(link)

@@ -1,17 +1,17 @@
 # PasskeyAuth
 
-A Rails engine that provides passwordless authentication using WebAuthn passkeys and magic links with email verification codes. Simple, secure, and user-friendly authentication for modern Rails applications.
+A Rails engine that adds passwordless authentication methods to your Rails app using WebAuthn passkeys and magic links with email verification codes. Works seamlessly alongside Rails' built-in authentication system.
 
 ## Features
 
-- **Passwordless Authentication**: No passwords to remember or manage
+- **Complements Rails Authentication**: Works with `rails generate authentication` - doesn't replace it
+- **Passwordless Options**: Give users alternatives to password authentication
 - **WebAuthn/Passkey Support**: Modern biometric and hardware-key authentication
 - **Magic Links**: Email-based authentication with short verification codes
-- **Session Management**: Track user sessions with device information
 - **Rate Limiting**: Built-in protection against abuse
 - **Customizable Hooks**: Add your own behavior to authentication events
 - **I18n Support**: Fully internationalized with English translations included
-- **Rails 7+ Compatible**: Works with modern Rails applications
+- **Rails 8+ Compatible**: Designed for modern Rails applications
 
 ## Installation
 
@@ -35,30 +35,35 @@ gem install passkey_auth
 
 ## Setup
 
-### 1. Run the installer
+### 1. Install Rails Authentication (if not already done)
+
+PasskeyAuth requires Rails' authentication system. If you haven't already:
+
+```bash
+rails generate authentication
+```
+
+This creates the base authentication system with sessions, User model, and the Authentication concern.
+
+### 2. Install PasskeyAuth
 
 ```bash
 rails generate passkey_auth:install
 ```
 
 This will:
-- Create necessary migrations
+- Create migrations for magic links and WebAuthn credentials
+- Add passwordless fields to your users table
 - Add an initializer at `config/initializers/passkey_auth.rb`
 - Mount the engine routes
+- Copy JavaScript controllers
 
-### 2. Add to your User model
+### 3. Add to your User model
 
 ```ruby
 class User < ApplicationRecord
-  include PasskeyAuth::Concerns::Authenticatable
-end
-```
-
-### 3. Add to your ApplicationController
-
-```ruby
-class ApplicationController < ActionController::Base
-  include PasskeyAuth::Authentication
+  has_secure_password  # From Rails authentication
+  include PasskeyAuth::Concerns::Passwordless  # Add passwordless methods
 end
 ```
 
@@ -91,42 +96,47 @@ rails db:migrate
 
 ## Usage
 
-### Basic Authentication
+### How It Works
 
-PasskeyAuth automatically protects all controllers that inherit from `ApplicationController`. To allow unauthenticated access to specific actions:
+PasskeyAuth provides **alternative authentication methods** that work alongside password-based auth:
 
-```ruby
-class PublicController < ApplicationController
-  allow_unauthenticated_access
-end
-```
+- **Password auth** (Rails): `SessionsController` handles traditional email/password login
+- **Magic links** (PasskeyAuth): Users can request email-based login codes
+- **Passkeys** (PasskeyAuth): Users can register biometric/hardware keys for login
 
-Or for specific actions:
+All three methods use the **same session management** from Rails' Authentication concern. You simply give users more options for how they authenticate.
 
-```ruby
-class ArticlesController < ApplicationController
-  allow_unauthenticated_access only: [:index, :show]
-end
-```
+### Session Management
 
-### Accessing Current User
+PasskeyAuth uses Rails' session management methods from the Authentication concern:
 
-```ruby
-class DashboardController < ApplicationController
-  def index
-    @user = current_user
-  end
-end
-```
+- `current_user` - Access the authenticated user
+- `start_new_session_for(user)` - Log a user in
+- `terminate_session` - Log the user out
+- `allow_unauthenticated_access` - Allow public access to actions
+
+These are provided by Rails' `Authentication` concern in your `ApplicationController`.
 
 ### Magic Links
 
-Users can sign in by requesting a magic link:
+Offer magic link authentication as an alternative to passwords:
 
-1. Navigate to `/auth/session/new`
-2. Enter email address
-3. Receive email with magic link and short code
-4. Click link or enter code to authenticate
+```erb
+<!-- In your login page -->
+<%= link_to "Sign in with email code", passkey_auth.new_magic_link_path %>
+```
+
+Users can then:
+1. Enter their email address
+2. Receive an email with a magic link and short code
+3. Click the link or enter the code to authenticate
+
+The magic link flow:
+- `GET /auth/magic_links/new` - Request form
+- `POST /auth/magic_links` - Send magic link email
+- `GET /auth/magic_links/verify_code` - Code entry form
+- `POST /auth/magic_links/verify_with_code` - Verify code
+- `GET /auth/magic_links/:token` - Verify token from email link
 
 ### Passkeys (WebAuthn)
 
@@ -181,9 +191,6 @@ PasskeyAuth.setup do |config|
   # User model (default: "User")
   config.user_model_name = "User"
 
-  # Session timeout (default: 30.days)
-  config.session_timeout = 30.days
-
   # Magic link expiration (default: 10.minutes)
   config.magic_link_expiration = 10.minutes
 
@@ -202,21 +209,14 @@ Add custom behavior to authentication events:
 
 ```ruby
 PasskeyAuth.setup do |config|
-  config.on_login = ->(user, session) {
-    # Track login with your analytics service
-    Analytics.track(user_id: user.id, event: 'login')
-  }
-
-  config.on_logout = ->(user, session) {
-    # Custom logout behavior
-  }
-
   config.on_magic_link_requested = ->(user, magic_link) {
     # Track magic link requests
+    Analytics.track(user_id: user.id, event: 'magic_link_requested')
   }
 
   config.on_passkey_created = ->(user, credential) {
     # Track passkey creation
+    Analytics.track(user_id: user.id, event: 'passkey_created')
   }
 end
 ```
@@ -228,9 +228,9 @@ end
 Override any view by creating a file at the corresponding path in your app:
 
 ```
-app/views/passkey_auth/sessions/new.html.erb
 app/views/passkey_auth/magic_links/new.html.erb
 app/views/passkey_auth/magic_links/verify_code.html.erb
+app/views/passkey_auth/webauthn/credentials/index.html.erb
 ```
 
 ### Mailers
@@ -254,15 +254,33 @@ mount PasskeyAuth::Engine => "/authentication"
 - Magic links expire after 10 minutes by default
 - Magic links can only be used once
 - Rate limiting prevents abuse (1 request per minute by default)
-- Sessions track IP address and user agent
+- Sessions are managed by Rails' Authentication concern
 - WebAuthn credentials use public key cryptography
 - All sensitive operations use database transactions
+
+## Architecture
+
+PasskeyAuth is designed to complement, not replace, Rails authentication:
+
+**What Rails Provides:**
+- `Authentication` concern for session management
+- `SessionsController` for password-based login
+- `current_user`, `start_new_session_for`, etc.
+- User model with `has_secure_password`
+
+**What PasskeyAuth Adds:**
+- `Passwordless` concern with magic link and passkey methods
+- Controllers for magic link and WebAuthn flows
+- Models for storing magic links and WebAuthn credentials
+- JavaScript for browser WebAuthn integration
+
+Users can authenticate with **any of these methods**, and all use the same session system.
 
 ## Requirements
 
 - Ruby >= 3.2
-- Rails >= 7.0
-- PostgreSQL (for UUID support) or MySQL/SQLite with modifications
+- Rails >= 8.0 (with `rails generate authentication` installed)
+- PostgreSQL, MySQL, or SQLite
 
 ## Development
 

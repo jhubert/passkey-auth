@@ -13,17 +13,14 @@ module PasskeyAuth
       desc "Installs PasskeyAuth and generates necessary migrations and initializer"
 
       def copy_migrations
-        migration_template "create_passkey_auth_sessions.rb.erb",
-                          "db/migrate/create_passkey_auth_sessions.rb",
-                          migration_version: migration_version
         migration_template "create_passkey_auth_magic_links.rb.erb",
                           "db/migrate/create_passkey_auth_magic_links.rb",
                           migration_version: migration_version
         migration_template "create_passkey_auth_webauthn_credentials.rb.erb",
                           "db/migrate/create_passkey_auth_webauthn_credentials.rb",
                           migration_version: migration_version
-        migration_template "add_passkey_auth_to_users.rb.erb",
-                          "db/migrate/add_passkey_auth_to_users.rb",
+        migration_template "add_passwordless_to_users.rb.erb",
+                          "db/migrate/add_passwordless_to_users.rb",
                           migration_version: migration_version
       end
 
@@ -36,9 +33,9 @@ module PasskeyAuth
       end
 
       def copy_javascript_files
-        # Copy JavaScript controllers
-        directory "../../../../javascript/passkey_auth",
-                 "app/javascript/passkey_auth"
+        # Copy JavaScript controllers from the gem's app/javascript directory
+        source_paths << File.expand_path("../../../../app/javascript", __dir__)
+        directory "passkey_auth", "app/javascript/passkey_auth"
       end
 
       def install_javascript_dependencies
@@ -68,10 +65,10 @@ module PasskeyAuth
         say "PasskeyAuth installed successfully!", :green
         say "\n"
         say "Next steps:", :yellow
-        say "  1. Add 'include PasskeyAuth::Concerns::Authenticatable' to your User model"
-        say "  2. Run 'rails db:migrate' to create the necessary tables"
-        say "  3. Configure the initializer at config/initializers/passkey_auth.rb"
-        say "  4. Include PasskeyAuth::Authentication in ApplicationController"
+        say "  1. Ensure you have Rails authentication installed (rails generate authentication)"
+        say "  2. Add 'include PasskeyAuth::Concerns::Passwordless' to your User model"
+        say "  3. Run 'rails db:migrate' to create the necessary tables"
+        say "  4. Configure the initializer at config/initializers/passkey_auth.rb"
         say "  5. Register Stimulus controllers in app/javascript/controllers/application.js:"
         say ""
         say "     import { PasskeyAuthenticationController, WebauthnRegisterController, WebauthnAuthController }", :cyan
@@ -79,6 +76,9 @@ module PasskeyAuth
         say "     application.register('passkey-authentication', PasskeyAuthenticationController)", :cyan
         say "     application.register('webauthn-register', WebauthnRegisterController)", :cyan
         say "     application.register('webauthn-auth', WebauthnAuthController)", :cyan
+        say "\n"
+        say "PasskeyAuth works alongside Rails' authentication system.", :yellow
+        say "Users can authenticate with passwords (Rails) OR passwordless methods (this gem)."
         say "\n"
         say "See the README for more details: https://github.com/jhubert/passkey_auth"
         say "\n"

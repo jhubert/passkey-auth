@@ -3,9 +3,12 @@
 module PasskeyAuth
   module Webauthn
     class AuthenticationsController < ApplicationController
-      include PasskeyAuth::Authentication
+      # Expects Rails Authentication concern to provide:
+      # - allow_unauthenticated_access
+      # - start_new_session_for(user)
+      # - after_authentication_url
 
-      require_unauthenticated_access only: :create
+      allow_unauthenticated_access only: :create
 
       def index
       end
@@ -40,11 +43,11 @@ module PasskeyAuth
         start_new_session_for user
 
         # Return success with redirect URL
-        { success: true, redirect_url: post_authenticating_url }
+        { success: true, redirect_url: after_authentication_url }
       rescue ::WebAuthn::Error => e
         Rails.logger.error "WebAuthn verification failed: #{e.message}"
         { error: I18n.t("passkey_auth.webauthn.authentication_failed") }
-      rescue PasskeyAuth::Concerns::Authenticatable::AuthenticationError => e
+      rescue PasskeyAuth::Concerns::Passwordless::AuthenticationError => e
         Rails.logger.error "Webauthn Authentication failed: #{e.message}"
         { error: I18n.t("passkey_auth.webauthn.passkey_not_registered") }
       rescue => e

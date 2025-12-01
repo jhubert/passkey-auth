@@ -4,12 +4,14 @@ module PasskeyAuth
   module Webauthn
     module Credentials
       class ChallengesController < ApplicationController
-        include PasskeyAuth::Authentication
+        # Expects Rails Authentication concern to provide:
+        # - allow_unauthenticated_access
+        # - current_user (may be nil if unauthenticated)
 
         allow_unauthenticated_access
 
         def create
-          user = authenticated? ? current_user : find_user_by_session_id
+          user = current_user || find_user_by_session_id
 
           # Generate WebAuthn ID if the user does not have any yet
           user.update(webauthn_id: ::WebAuthn.generate_user_id) unless user.webauthn_id
