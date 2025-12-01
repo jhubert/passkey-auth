@@ -55,7 +55,9 @@ module PasskeyAuth
       cleaned_code  = code&.upcase&.strip
       cleaned_email = email&.downcase&.strip
 
-      link = includes(:user).find_by(short_code: cleaned_code, user: { email: cleaned_email })
+      # Use configured email attribute
+      email_attr = PasskeyAuth.user_email_attribute
+      link = includes(:user).find_by(short_code: cleaned_code, user: { email_attr => cleaned_email })
 
       return unless link
 

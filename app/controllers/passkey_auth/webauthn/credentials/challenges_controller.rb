@@ -16,14 +16,15 @@ module PasskeyAuth
           # Generate WebAuthn ID if the user does not have any yet
           user.update(webauthn_id: ::WebAuthn.generate_user_id) unless user.webauthn_id
 
-          webauthn_name = params[:name].presence || user.try(:name) || user.email
+          user_email = PasskeyAuth.user_email(user)
+          webauthn_name = params[:name].presence || user.try(:name) || user_email
 
           # Prepare the needed data for a challenge
           create_options = ::WebAuthn::Credential.options_for_create(
             user: {
               id: user.webauthn_id,
               display_name: webauthn_name,
-              name: user.email # unique name for auth
+              name: user_email # unique name for auth
             },
             exclude: user.webauthn_credentials.pluck(:external_id),
             authenticator_selection: {

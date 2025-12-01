@@ -9,6 +9,7 @@ module PasskeyAuth
 
   # Configuration
   mattr_accessor :user_model_name, default: "User"
+  mattr_accessor :user_email_attribute, default: :email_address # Rails 8 default
   mattr_accessor :magic_link_expiration, default: 10.minutes
   mattr_accessor :magic_link_rate_limit, default: 1.minute
   mattr_accessor :webauthn_origin
@@ -24,5 +25,10 @@ module PasskeyAuth
 
   def self.user_class
     user_model_name.constantize
+  end
+
+  # Helper to get the email attribute value from a user
+  def self.user_email(user)
+    user.public_send(user_email_attribute)
   end
 end

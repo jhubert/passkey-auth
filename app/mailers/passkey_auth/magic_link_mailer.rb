@@ -11,7 +11,7 @@ module PasskeyAuth
 
       subject = I18n.t("passkey_auth.magic_link_mailer.login_link.subject", code: @short_code)
 
-      mail(to: @user.email, subject: subject)
+      mail(to: PasskeyAuth.user_email(@user), subject: subject)
     end
   end
 end

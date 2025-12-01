@@ -4,7 +4,7 @@
   </h1>
 
   <p style="color: #4a4a4a; font-size: 16px; line-height: 24px; margin: 0 0 16px 0;">
-    <%= I18n.t("passkey_auth.magic_link_mailer.login_link.greeting", name: @user.try(:first_name) || @user.email.split("@").first) %>
+    <%= I18n.t("passkey_auth.magic_link_mailer.login_link.greeting", name: @user.try(:first_name) || PasskeyAuth.user_email(@user).split("@").first) %>
   </p>
 
   <p style="color: #4a4a4a; font-size: 16px; line-height: 24px; margin: 0 0 32px 0;">

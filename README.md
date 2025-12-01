@@ -64,8 +64,13 @@ This will:
 class User < ApplicationRecord
   has_secure_password  # From Rails authentication
   include PasskeyAuth::Concerns::Passwordless  # Add passwordless methods
+
+  # Optional: If you prefer using :email instead of :email_address
+  alias_attribute :email, :email_address
 end
 ```
+
+**Note:** Rails 8's authentication uses `email_address` as the attribute name. PasskeyAuth defaults to this, but you can configure it in the initializer if your app uses a different attribute name.
 
 ### 4. Register Stimulus Controllers
 
@@ -191,6 +196,11 @@ PasskeyAuth.setup do |config|
   # User model (default: "User")
   config.user_model_name = "User"
 
+  # Email attribute on User model (default: :email_address)
+  # Rails 8 uses :email_address, but you can change this if your app uses :email
+  # Or use alias_attribute in your User model instead
+  config.user_email_attribute = :email_address
+
   # Magic link expiration (default: 10.minutes)
   config.magic_link_expiration = 10.minutes
 
@@ -200,6 +210,27 @@ PasskeyAuth.setup do |config|
   # WebAuthn settings
   config.webauthn_origin = ENV.fetch("WEBAUTHN_ORIGIN")
   config.webauthn_rp_name = "Your App"
+end
+```
+
+### Email Attribute Configuration
+
+Rails 8's authentication uses `email_address` as the default attribute name. PasskeyAuth respects this default, but you have two options if you prefer using `email`:
+
+**Option 1: Use alias_attribute in your User model (recommended)**
+```ruby
+class User < ApplicationRecord
+  has_secure_password
+  include PasskeyAuth::Concerns::Passwordless
+
+  alias_attribute :email, :email_address
+end
+```
+
+**Option 2: Configure PasskeyAuth to use :email**
+```ruby
+PasskeyAuth.setup do |config|
+  config.user_email_attribute = :email
 end
 ```
 
