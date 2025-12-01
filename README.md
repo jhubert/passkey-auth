@@ -45,6 +45,8 @@ rails generate authentication
 
 This creates the base authentication system with sessions, User model, and the Authentication concern.
 
+**Important:** Ensure your Rails app has a `root` route defined in `config/routes.rb`. PasskeyAuth redirects users to the root URL after authentication.
+
 ### 2. Install PasskeyAuth
 
 ```bash

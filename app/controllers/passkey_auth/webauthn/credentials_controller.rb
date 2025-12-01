@@ -2,7 +2,7 @@
 
 module PasskeyAuth
   module Webauthn
-    class CredentialsController < ApplicationController
+    class CredentialsController < PasskeyAuth::ApplicationController
       # Expects Rails Authentication concern to provide:
       # - current_user
 

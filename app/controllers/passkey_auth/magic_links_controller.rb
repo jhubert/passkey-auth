@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PasskeyAuth
-  class MagicLinksController < ApplicationController
+  class MagicLinksController < PasskeyAuth::ApplicationController
     # Expects Rails Authentication concern to provide:
     # - allow_unauthenticated_access
     # - start_new_session_for(user)

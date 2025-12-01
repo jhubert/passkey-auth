@@ -3,7 +3,7 @@
 module PasskeyAuth
   module Webauthn
     module Credentials
-      class ChallengesController < ApplicationController
+      class ChallengesController < PasskeyAuth::ApplicationController
         # Expects Rails Authentication concern to provide:
         # - allow_unauthenticated_access
         # - current_user (may be nil if unauthenticated)

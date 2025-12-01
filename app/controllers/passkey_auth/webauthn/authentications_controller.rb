@@ -2,7 +2,7 @@
 
 module PasskeyAuth
   module Webauthn
-    class AuthenticationsController < ApplicationController
+    class AuthenticationsController < PasskeyAuth::ApplicationController
       # Expects Rails Authentication concern to provide:
       # - allow_unauthenticated_access
       # - start_new_session_for(user)
