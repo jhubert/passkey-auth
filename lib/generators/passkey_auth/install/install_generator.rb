@@ -47,8 +47,7 @@ module PasskeyAuth
 
               # PasskeyAuth dependencies
               pin "@github/webauthn-json", to: "https://ga.jspm.io/npm:@github/webauthn-json@2.1.1/dist/esm/webauthn-json.js"
-              pin "passkey_auth", to: "passkey_auth/index.js"
-              pin "passkey_auth/controllers", to: "passkey_auth/controllers/index.js"
+              pin_all_from "app/javascript/passkey_auth", under: "passkey_auth"
             RUBY
           end
           say "Added importmap pins for PasskeyAuth", :green
