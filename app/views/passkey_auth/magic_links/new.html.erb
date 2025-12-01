@@ -1,0 +1,19 @@
+<div class="passkey-auth-container">
+  <h1><%= I18n.t("passkey_auth.magic_links.new.title") %></h1>
+  <p><%= I18n.t("passkey_auth.magic_links.new.description") %></p>
+
+  <%= form_with url: magic_links_path do |form| %>
+    <div class="form-group">
+      <%= form.label :email %>
+      <%= form.email_field :email,
+          required: true,
+          autofocus: true,
+          placeholder: I18n.t("passkey_auth.magic_links.new.email_placeholder"),
+          value: @email || params[:email] %>
+    </div>
+
+    <%= form.submit I18n.t("passkey_auth.magic_links.new.submit_button"), class: "btn btn-primary" %>
+  <% end %>
+
+  <p><%= link_to I18n.t("passkey_auth.magic_links.new.back_to_login"), new_session_path %></p>
+</div>

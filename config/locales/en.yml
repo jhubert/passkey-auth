@@ -1,0 +1,53 @@
+en:
+  passkey_auth:
+    sessions:
+      new:
+        title: "Sign In"
+        email_placeholder: "Enter your email"
+        submit: "Continue with Email"
+      invalid_credentials: "Invalid credentials"
+
+    magic_links:
+      new:
+        title: "Sign In with Magic Link"
+        description: "Enter your email to receive a sign-in link"
+        email_placeholder: "your@email.com"
+        submit_button: "Send Magic Link"
+        back_to_login: "Back to sign in"
+      verify_code:
+        title: "Enter Your Code"
+        description: "We sent a code to %{email}"
+        code_label: "Verification Code"
+        submit_button: "Verify Code"
+        cant_find_code_html: "Can't find the code? <a href='%{request_new_url}'>Request a new one</a>"
+      success: "Successfully signed in"
+      success_with_passkey_prompt: "Successfully signed in. Consider setting up a passkey for faster sign-in next time."
+      errors:
+        rate_limited: "Too many requests. Please wait a moment before trying again."
+        user_not_found: "No account found with that email address."
+        send_failed: "Failed to send magic link. Please try again."
+        invalid_code: "Invalid or expired code"
+        expired: "This link has expired. Please request a new one."
+        already_used: "This link has already been used"
+        generic: "Something went wrong. Please try again."
+
+    magic_link_mailer:
+      login_link:
+        subject: "Your login code is %{code}"
+        title: "Sign In"
+        greeting: "Hi %{name},"
+        body: "You requested a sign-in link. Click the button below to sign in:"
+        button: "Sign In"
+        code_prompt: "Or enter this code if prompted:"
+        copy_link: "Or copy and paste this link into your browser:"
+        expires: "This link and code will expire in %{minutes} minutes."
+        ignore: "If you didn't request this link, you can safely ignore this email."
+        security_notice: "For security reasons, this link can only be used once. If you need another link, please request a new one."
+
+    webauthn:
+      session_expired: "Session expired. Please refresh the page and try again."
+      verification_failed: "Passkey verification failed"
+      authentication_failed: "Passkey verification failed. Please try signing in with your email."
+      passkey_not_registered: "This passkey is not registered. Please sign in with your email and register this passkey."
+      unexpected_error: "An unexpected error occurred. Please try signing in with your email."
+      credential_deleted: "Passkey deleted successfully"

@@ -1,0 +1,14 @@
+class CreatePasskeyAuthSessions < ActiveRecord::Migration<%= migration_version %>
+  def change
+    create_table :passkey_auth_sessions, id: :uuid do |t|
+      t.references :user, null: false, foreign_key: true, type: :uuid
+      t.string :token, null: false
+      t.string :ip_address
+      t.string :user_agent
+      t.datetime :last_active_at, null: false
+      t.timestamps
+    end
+
+    add_index :passkey_auth_sessions, :token, unique: true
+  end
+end

@@ -1,0 +1,21 @@
+<div class="passkey-auth-container">
+  <h1><%= I18n.t("passkey_auth.magic_links.verify_code.title") %></h1>
+  <p><%= I18n.t("passkey_auth.magic_links.verify_code.description", email: @email) %></p>
+
+  <%= form_with url: verify_with_code_magic_links_path do |form| %>
+    <%= form.hidden_field :email, value: @email %>
+
+    <div class="form-group">
+      <%= form.label :code, I18n.t("passkey_auth.magic_links.verify_code.code_label") %>
+      <%= form.text_field :code,
+          required: true,
+          autofocus: true,
+          autocomplete: "one-time-code",
+          placeholder: "XXXX-XXXX" %>
+    </div>
+
+    <%= form.submit I18n.t("passkey_auth.magic_links.verify_code.submit_button"), class: "btn btn-primary" %>
+  <% end %>
+
+  <p><%= I18n.t("passkey_auth.magic_links.verify_code.cant_find_code_html", request_new_url: new_magic_link_path(email: @email)) %></p>
+</div>
